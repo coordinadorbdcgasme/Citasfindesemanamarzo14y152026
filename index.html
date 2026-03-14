@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citas Fin de Semana · Nissan Veracruz</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rojo:  #C0392B;
+    --negro: #0D0D0D;
+    --bco:   #F5F0E8;
+    --gris:  #1C1C1C;
+    --oro:   #D4A017;
+    --plata: #8A8A8A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--negro);
+    color: var(--bco);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--gris);
+    border-bottom: 3px solid var(--rojo);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-diamond {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: var(--rojo);
+    transform: rotate(45deg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-diamond span {
+    transform: rotate(-45deg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; color: #fff;
+  }
+  .brand-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(20px, 5vw, 28px);
+    letter-spacing: 3px; line-height: 1;
+  }
+  .brand-text p {
+    font-size: clamp(9px, 2.2vw, 11px);
+    color: var(--plata); letter-spacing: 2px; text-transform: uppercase;
+  }
+  .header-date { text-align: right; flex-shrink: 0; }
+  .header-date .dias {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(26px, 7vw, 36px);
+    color: var(--oro); line-height: 1;
+  }
+  .header-date .mes {
+    font-size: clamp(9px, 2.2vw, 11px);
+    letter-spacing: 2px; color: var(--plata); text-transform: uppercase;
+  }
+
+  /* ── KPIs ── */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid #333;
+  }
+  .kpi {
+    padding: 16px 14px;
+    border-right: 1px solid #333;
+    position: relative;
+  }
+  .kpi:last-child { border-right: none; }
+  .kpi::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--accent, var(--rojo));
+  }
+  .kpi-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 10vw, 64px);
+    color: var(--accent, var(--rojo));
+    line-height: 1;
+  }
+  .kpi-label {
+    font-size: clamp(8px, 2vw, 11px);
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--plata); margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  /* ── SECCIÓN TÍTULO ── */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px; letter-spacing: 3px; color: var(--oro);
+    text-transform: uppercase;
+    padding: 18px 20px 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: #333;
+  }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: #222;
+    margin: 14px 0 1px;
+  }
+  .chart-panel {
+    background: var(--gris);
+    padding: 20px 18px;
+  }
+  .chart-panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px; letter-spacing: 2px;
+    color: var(--oro); margin-bottom: 14px;
+  }
+  .chart-wrap {
+    position: relative;
+    height: 160px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .legend {
+    margin-top: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-name { flex: 1; color: var(--bco); font-size: 11px; line-height: 1.3; }
+  .legend-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px; color: var(--oro);
+  }
+
+  /* ── DÍA PANEL ── */
+  .timeline {
+    display: flex; gap: 8px; margin-bottom: 14px;
+  }
+  .day-tab {
+    flex: 1; background: #111;
+    border: 1px solid #333; padding: 10px 12px; border-radius: 2px;
+  }
+  .day-tab .dt { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--rojo); }
+  .day-tab .dc { font-size: 9px; color: var(--plata); letter-spacing: 1px; text-transform: uppercase; }
+  .day-tab .dn { font-size: 12px; color: var(--bco); margin-top: 4px; }
+  .day-tab .dn span { color: var(--oro); font-family: 'Bebas Neue', sans-serif; font-size: 18px; }
+
+  /* ── TABLA CLIENTES ── */
+  .table-panel {
+    background: var(--gris);
+    padding: 20px 18px;
+    margin: 1px 0;
+  }
+
+  /* Vista tarjetas (móvil) — oculta por defecto */
+  .card-list { display: none; flex-direction: column; gap: 10px; }
+  .card {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-left: 3px solid var(--accent-card, var(--rojo));
+    border-radius: 3px;
+    padding: 12px 14px;
+  }
+  .card-name { font-size: 13px; font-weight: 700; color: var(--bco); margin-bottom: 8px; }
+  .card-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 5px; }
+  .card-key { color: var(--plata); min-width: 80px; text-transform: uppercase; letter-spacing: 0.5px; font-size: 9px; }
+  .card-val { color: var(--bco); flex: 1; font-size: 11px; }
+  .card-hora { font-family: 'Bebas Neue', sans-serif; font-size: 15px; color: var(--oro); letter-spacing: 1px; }
+
+  /* Vista tabla (desktop) */
+  .table-scroll { overflow-x: auto; max-height: 280px; overflow-y: auto; }
+  .table-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+  .table-scroll::-webkit-scrollbar-track { background: #111; }
+  .table-scroll::-webkit-scrollbar-thumb { background: var(--rojo); }
+
+  .client-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
+  .client-table th {
+    text-align: left; padding: 6px 8px;
+    color: var(--plata); font-size: 10px;
+    letter-spacing: 1px; text-transform: uppercase;
+    border-bottom: 1px solid #333; position: sticky; top: 0;
+    background: var(--gris);
+  }
+  .client-table td { padding: 8px 8px; border-bottom: 1px solid #1e1e1e; vertical-align: middle; }
+  .client-table tr:last-child td { border-bottom: none; }
+  .client-table tr:hover td { background: rgba(192,57,43,0.07); }
+
+  .badge {
+    display: inline-block; padding: 2px 7px;
+    border-radius: 2px; font-size: 9px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .badge-c  { background: rgba(192,57,43,0.25);  color: #e87; }
+  .badge-o  { background: rgba(41,128,185,0.25); color: #8cf; }
+  .badge-t  { background: rgba(39,174,96,0.25);  color: #8e8; }
+  .badge-14 { background: rgba(212,160,23,0.18); color: var(--oro); }
+  .badge-15 { background: rgba(142,68,173,0.2);  color: #c9a; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--negro);
+    border-top: 1px solid #222;
+    padding: 12px 20px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    justify-content: space-between; align-items: center;
+    font-size: 9px; color: var(--plata);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  footer strong { color: var(--rojo); }
+
+  /* ── MOBILE BREAKPOINT ── */
+  @media (max-width: 600px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpi:nth-child(2) { border-right: none; }
+    .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid #333; }
+
+    .charts-grid { grid-template-columns: 1fr; }
+
+    .table-scroll { display: none; }
+    .card-list { display: flex; }
+
+    footer { justify-content: center; text-align: center; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .kpi, .chart-panel, .table-panel { animation: fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-diamond"><span>N</span></div>
+    <div class="brand-text">
+      <h1>Nissan Veracruz</h1>
+      <p>Reporte Ejecutivo · Citas Programadas</p>
+    </div>
+  </div>
+  <div class="header-date">
+    <div class="dias">14 &amp; 15</div>
+    <div class="mes">Marzo 2026</div>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi" style="--accent:#C0392B"><div class="kpi-num">13</div><div class="kpi-label">Clientes Citados</div></div>
+  <div class="kpi" style="--accent:#D4A017"><div class="kpi-num">3</div><div class="kpi-label">Agencias</div></div>
+  <div class="kpi" style="--accent:#27AE60"><div class="kpi-num">6</div><div class="kpi-label">Responsables</div></div>
+  <div class="kpi" style="--accent:#2980B9"><div class="kpi-num">8</div><div class="kpi-label">APVs</div></div>
+</div>
+
+<div class="section-title">Distribución de Citas</div>
+
+<div class="charts-grid">
+  <div class="chart-panel">
+    <div class="chart-panel-title">Por Agencia</div>
+    <div class="chart-wrap"><canvas id="chartAgencia"></canvas></div>
+    <div class="legend" id="legendAgencia"></div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="chart-panel-title">Por Responsable</div>
+    <div class="chart-wrap"><canvas id="chartResponsable"></canvas></div>
+    <div class="legend" id="legendResponsable"></div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="chart-panel-title">Por Día</div>
+    <div class="timeline">
+      <div class="day-tab">
+        <div class="dt">14</div><div class="dc">Sáb · Marzo</div>
+        <div class="dn"><span>9</span> citas</div>
+      </div>
+      <div class="day-tab">
+        <div class="dt">15</div><div class="dc">Dom · Marzo</div>
+        <div class="dn"><span>4</span> citas</div>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:120px"><canvas id="chartDia"></canvas></div>
+    <div class="legend" id="legendDia"></div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="chart-panel-title">Por APV</div>
+    <div class="chart-wrap"><canvas id="chartApv"></canvas></div>
+    <div class="legend" id="legendApv"></div>
+  </div>
+</div>
+
+<div class="section-title">Detalle de Clientes</div>
+<div class="table-panel">
+  <div class="table-scroll">
+    <table class="client-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Cliente</th><th>Agencia</th>
+          <th>Responsable</th><th>APV</th><th>Fecha &amp; Hora</th><th>Día</th>
+        </tr>
+      </thead>
+      <tbody id="clientTable"></tbody>
+    </table>
+  </div>
+  <div class="card-list" id="cardList"></div>
+</div>
+
+<footer>
+  <span>Junta Directiva · <strong>Nissan Veracruz</strong></span>
+  <span>Estatus: <strong>Cita Programada</strong></span>
+  <span>14 de Marzo 2026</span>
+</footer>
+
+<script>
+const DATA = [
+  { nombre:"MARIA DEL ROSARIO SOTO",      agencia:"Córdoba",  ag:"c", responsable:"Nayely Huerta",  apv:"Luis Armando Nava Morales",        fecha:"14.03.2026 10:00" },
+  { nombre:"ROBERTO MARISCAL RODRIGUEZ",   agencia:"Orizaba",  ag:"o", responsable:"Nanci Del Valle", apv:"Jair Rueda Vazquez",               fecha:"14.03.2026 11:00" },
+  { nombre:"HECTOR IXMATLAHUA XOCUA",      agencia:"Orizaba",  ag:"o", responsable:"Estefania Toral", apv:"Jair Rueda Vazquez",               fecha:"14.03.2026 11:00" },
+  { nombre:"HELIODORO RODRIGUEZ GUZMAN",   agencia:"Córdoba",  ag:"c", responsable:"Edgar Gomez",     apv:"Jose Leonardo Montes Rueda",       fecha:"14.03.2026 11:00" },
+  { nombre:"REGINA ZOPIYACTLE MAYAHUA",    agencia:"Orizaba",  ag:"o", responsable:"Jaqueline Moro",  apv:"Jair Rueda Vazquez",               fecha:"14.03.2026 11:00" },
+  { nombre:"OMAR NOEL ROMERO",             agencia:"Tuxtepec", ag:"t", responsable:"Nayely Huerta",  apv:"Maria Elena Guevara Trujillo",     fecha:"14.03.2026 11:30" },
+  { nombre:"ARNULFO CARRERA PINEDA",       agencia:"Córdoba",  ag:"c", responsable:"Jaqueline Moro",  apv:"Ramon Enrique Chacon Sanchez",     fecha:"14.03.2026 12:00" },
+  { nombre:"JORGE JESUS OLEA MUÑOS",       agencia:"Orizaba",  ag:"o", responsable:"Estefania Toral", apv:"Erick Moreno Rojas",               fecha:"14.03.2026 15:00" },
+  { nombre:"DOLORES TAMBURRINO OLGUIN",    agencia:"Córdoba",  ag:"c", responsable:"Nayely Huerta",  apv:"Luis Armando Nava Morales",        fecha:"14.03.2026 16:00" },
+  { nombre:"JUAN MANUEL JUAREZ ZEPEDA",    agencia:"Córdoba",  ag:"c", responsable:"Lino Castillo",   apv:"Ramon Enrique Chacon Sanchez",     fecha:"15.03.2026 10:15" },
+  { nombre:"ANDREA IXMATLAHUA",            agencia:"Orizaba",  ag:"o", responsable:"Estefania Toral", apv:"Erick Moreno Rojas",               fecha:"15.03.2026 12:00" },
+  { nombre:"GUSTAVO FERNANDEZ",            agencia:"Tuxtepec", ag:"t", responsable:"Estefania Toral", apv:"Blanca Estela Alejandro Calderon", fecha:"15.03.2026 12:00" },
+  { nombre:"ARTURO OJEDA",                 agencia:"Córdoba",  ag:"c", responsable:"Estefania Toral", apv:"Julio Cesar Santos Vazquez",       fecha:"15.03.2026 12:00" },
+];
+
+const COLORS = ['#C0392B','#2980B9','#27AE60','#D4A017','#8E44AD','#16A085','#E67E22','#D35400'];
+const AG_C = { c:'#C0392B', o:'#2980B9', t:'#27AE60' };
+
+const OPTS = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{
+    legend:{display:false},
+    tooltip:{
+      backgroundColor:'#1C1C1C', borderColor:'#444', borderWidth:1,
+      titleColor:'#F5F0E8', bodyColor:'#D4A017',
+      callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.parsed} cita${ctx.parsed!==1?'s':''}` }
+    }
+  }
+};
+
+function count(arr,key){ return arr.reduce((a,d)=>{ a[d[key]]=(a[d[key]]||0)+1; return a; },{}); }
+
+function legend(id,labels,vals,colors){
+  const el=document.getElementById(id);
+  labels.forEach((l,i)=>{
+    el.innerHTML+=`<div class="legend-item">
+      <div class="legend-dot" style="background:${colors[i]}"></div>
+      <span class="legend-name">${l}</span>
+      <span class="legend-val">${vals[i]}</span>
+    </div>`;
+  });
+}
+
+function chart(id,labels,vals,colors){
+  new Chart(document.getElementById(id),{
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:vals, backgroundColor:colors, borderColor:'#0D0D0D', borderWidth:3, hoverOffset:10 }] },
+    options:OPTS
+  });
+}
+
+// Agencia
+const agC=count(DATA,'agencia'), agK=Object.keys(agC), agV=agK.map(k=>agC[k]);
+const agColors=agK.map(k=>({Córdoba:'#C0392B',Orizaba:'#2980B9',Tuxtepec:'#27AE60'}[k]));
+chart('chartAgencia',agK,agV,agColors); legend('legendAgencia',agK,agV,agColors);
+
+// Responsable
+const rC=count(DATA,'responsable'), rK=Object.keys(rC), rV=rK.map(k=>rC[k]);
+chart('chartResponsable',rK,rV,COLORS); legend('legendResponsable',rK,rV,COLORS);
+
+// Día
+chart('chartDia',['Sáb 14','Dom 15'],[9,4],['#C0392B','#D4A017']);
+legend('legendDia',['Sábado 14 Mar','Domingo 15 Mar'],[9,4],['#C0392B','#D4A017']);
+
+// APV
+const apC=count(DATA,'apv'), apK=Object.keys(apC), apV=apK.map(k=>apC[k]);
+chart('chartApv',apK,apV,COLORS); legend('legendApv',apK,apV,COLORS);
+
+// Tabla desktop
+const tb=document.getElementById('clientTable');
+DATA.forEach((d,i)=>{
+  const dia=d.fecha.startsWith('14')?'14':'15';
+  tb.innerHTML+=`<tr>
+    <td style="color:#555;font-size:10px">${String(i+1).padStart(2,'0')}</td>
+    <td>${d.nombre}</td>
+    <td><span class="badge badge-${d.ag}">${d.agencia}</span></td>
+    <td style="color:#aaa">${d.responsable}</td>
+    <td style="color:#8cc;font-size:11px">${d.apv}</td>
+    <td style="color:var(--oro);font-family:'Bebas Neue',sans-serif;letter-spacing:1px">${d.fecha}</td>
+    <td><span class="badge badge-${dia}">Día ${dia}</span></td>
+  </tr>`;
+});
+
+// Tarjetas móvil
+const cl=document.getElementById('cardList');
+DATA.forEach((d,i)=>{
+  const dia=d.fecha.startsWith('14')?'14':'15';
+  cl.innerHTML+=`<div class="card" style="--accent-card:${AG_C[d.ag]}">
+    <div class="card-name">${String(i+1).padStart(2,'0')}. ${d.nombre}</div>
+    <div class="card-row"><span class="card-key">Agencia</span><span class="card-val"><span class="badge badge-${d.ag}">${d.agencia}</span></span></div>
+    <div class="card-row"><span class="card-key">Responsable</span><span class="card-val">${d.responsable}</span></div>
+    <div class="card-row"><span class="card-key">APV</span><span class="card-val" style="color:#8cc">${d.apv}</span></div>
+    <div class="card-row"><span class="card-key">Cita</span><span class="card-hora">${d.fecha}</span>&nbsp;<span class="badge badge-${dia}">Día ${dia}</span></div>
+  </div>`;
+});
+</script>
+</body>
+</html>
